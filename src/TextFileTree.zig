@@ -160,7 +160,7 @@ fn testTree(
     indentation_list: IndentationList,
     tree: []const u8,
 ) !void {
-    var paths = Self.init(allocator, indentation_list, tree);
+    const paths = Self.init(allocator, indentation_list, tree);
 
     var iterator = paths.iterate();
     defer iterator.deinit();
