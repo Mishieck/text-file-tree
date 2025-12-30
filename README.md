@@ -1,0 +1,139 @@
+# text-file-tree
+
+A Zig library that converts ASCII and Unicode file trees to iterators of file paths.
+The file paths returned by the iterators are native file paths.
+
+
+## Trees
+
+Trees can be defined using ASCII or Unicode.
+
+### ASCII
+
+An ASCII file path looks like the following:
+
+```
+home/username
+|-- .config/nvim
+|-- .local/bin
+|   |-- helix
+|   |-- nvim
+|-- bin
+    |-- vim
+    |-- nano
+```
+
+Notice how a file can be shortened if there is only one nested path as in
+`home/username`. The expanded version of which is:
+
+```
+home
+|-- username  
+``` 
+
+### Unicode
+
+A Unicode file path looks like the following:
+
+```
+home/username
+├── .config/nvim
+├── .local/bin
+│   ├── helix
+│   └── nvim
+└── bin
+    ├── vim
+    └── nano
+``` 
+
+The file paths are shortened as in the ASCII version.
+
+## Paths
+
+The iterator returns native file paths. Both trees would produce the same output.
+
+### Unix
+
+On Unix and Unix-like systems (e.g. Linux and MacOS), the following would be the output:
+
+```
+home/username
+home/username/.config/nvim
+home/username/.local/bin
+home/username/.local/bin/helix
+home/username/.local/bin/nvim
+home/username/bin
+home/username/bin/vim
+home/username/bin/nano 
+```
+
+### Windows
+
+On Windows, the following would be the output:
+
+```
+home\username
+home\username\.config\nvim
+home\username\.local\bin
+home\username\.local\bin\helix
+home\username\.local\bin\nvim
+home\username\bin
+home\username\bin\vim
+home\username\bin\nano 
+```
+
+## Usage
+
+### Installation
+
+```
+  
+```
+
+### Build File Update
+
+```zig
+  
+```
+
+### Code
+
+```zig
+const std = @import("std");
+const TextFileTree = @import("text-file-tree").TextFileTree;
+
+var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+defer std.debug.assert(gpa.deinit() == .ok); // Detects memory leaks
+const allocator = gpa.allocator();
+
+const ascii_tree =
+    \\home/username
+    \\|-- .config/nvim
+    \\|-- .local/bin
+    \\|   |-- helix
+    \\|   |-- nvim
+    \\|-- bin
+    \\    |-- vim
+    \\    |-- nano
+;
+
+const paths = TextFileTree.init(
+    allocator,
+    TextFileTree.ASCII_INDENTATION_LIST,
+    ascii_tree,
+);
+
+var iterator = paths.iterate();
+defer iterator.deinit();
+
+while (try iterator.next()) |path| {
+    std.debug.print("{s}\n", .{path});
+    allocator.free(path);
+}
+```
+
+The output of the code would be one of the outputs given before depending on your
+operating system. 
+
+For Unicode file trees use `TextFileTree.UNICODE_INDENTATION_LIST` in place of
+`TextFileTree.ASCII_INDENTATION_LIST`,
