@@ -10,7 +10,7 @@ Trees can be defined using ASCII or Unicode.
 
 ### ASCII
 
-An ASCII file path looks like the following:
+An ASCII file tree looks like the following:
 
 ```
 home/username
@@ -23,7 +23,7 @@ home/username
     |-- nano
 ```
 
-Notice how a file can be shortened if there is only one nested path as in
+Notice how a file path can be shortened if there is only one nested path as in
 `home/username`. The expanded version of which is:
 
 ```
@@ -33,7 +33,7 @@ home
 
 ### Unicode
 
-A Unicode file path looks like the following:
+A Unicode file tree looks like the following:
 
 ```
 home/username
@@ -84,10 +84,14 @@ home\username\bin\nano
 
 ## Usage
 
+### Requirements
+
+- Minimum Zig version: `0.14.0`
+
 ### Installation
 
 ```sh
-zig feath --save git+https://github.com/mishieck/text-file-tree.git  
+zig fetch --save git+https://github.com/mishieck/text-file-tree.git  
 ```
 
 ### Build File Update
@@ -100,7 +104,8 @@ const tft = b.dependency("tft", .{
     .optimize = optimize,
 });
 
-exe.root_module.addImport("tft", tft.module("tft"));```
+exe.root_module.addImport("tft", tft.module("tft"));
+```
 
 ### Code
 
@@ -110,33 +115,35 @@ The following code snippet shows how to use the library.
 const std = @import("std");
 const TextFileTree = @import("tft").TextFileTree;
 
-var gpa = std.heap.GeneralPurposeAllocator(.{}){};
-defer std.debug.assert(gpa.deinit() == .ok); // Detects memory leaks
-const allocator = gpa.allocator();
+pub fn main() !void {
+    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
+    defer std.debug.assert(gpa.deinit() == .ok); // Detects memory leaks
+    const allocator = gpa.allocator();
 
-const ascii_tree =
-    \\home/username
-    \\|-- .config/nvim
-    \\|-- .local/bin
-    \\|   |-- helix
-    \\|   |-- nvim
-    \\|-- bin
-    \\    |-- vim
-    \\    |-- nano
-;
+    const ascii_tree =
+        \\home/username
+        \\|-- .config/nvim
+        \\|-- .local/bin
+        \\|   |-- helix
+        \\|   |-- nvim
+        \\|-- bin
+        \\    |-- vim
+        \\    |-- nano
+    ;
 
-const paths = TextFileTree.init(
-    allocator,
-    TextFileTree.ASCII_INDENTATION_LIST,
-    ascii_tree,
-);
+    const paths = TextFileTree.init(
+        allocator,
+        TextFileTree.ASCII_INDENTATION_LIST,
+        ascii_tree,
+    );
 
-var iterator = paths.iterate();
-defer iterator.deinit();
+    var iterator = paths.iterate();
+    defer iterator.deinit();
 
-while (try iterator.next()) |path| {
-    std.debug.print("{s}\n", .{path});
-    allocator.free(path);
+    while (try iterator.next()) |path| {
+        std.debug.print("{s}\n", .{path});
+        allocator.free(path);
+    }   
 }
 ```
 
