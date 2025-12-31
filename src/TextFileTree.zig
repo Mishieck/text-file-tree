@@ -1,11 +1,20 @@
+//! A struct for iterating through the paths of a text file tree.
+//! It supports ASCII and Unicode file trees.
+
 const std = @import("std");
 const Self = @This();
 
+/// A list of strings used for indentations for a text file tree.
 pub const IndentationList = []const []const u8;
 
+/// A character used to separate path segments in a shortened file tree path.
+/// For, example in `home/username`, the separater `/` is used.
 pub const SEPARATOR = '/';
+
+/// A list of strings used for indenting ASCII file trees.
 pub const ASCII_INDENTATION_LIST = &[_][]const u8{ "    ", "|   ", "|-- " };
 
+/// A list of strings used for indenting Unicode file trees.
 pub const UNICODE_INDENTATION_LIST = &[_][]const u8{
     "    ",
     "│   ",
@@ -14,17 +23,19 @@ pub const UNICODE_INDENTATION_LIST = &[_][]const u8{
 };
 
 allocator: std.mem.Allocator,
+
+/// The text file tree.
 tree: []const u8,
 indentation_list: IndentationList,
 
 pub fn init(
     allocator: std.mem.Allocator,
     indentation_list: IndentationList,
-    input: []const u8,
+    tree: []const u8,
 ) Self {
     return .{
         .allocator = allocator,
-        .tree = input,
+        .tree = tree,
         .indentation_list = indentation_list,
     };
 }
@@ -33,6 +44,9 @@ pub fn iterate(self: Self) Iterator {
     return Iterator.init(self.allocator, self.indentation_list, self.tree);
 }
 
+/// An iterator of file paths in the text file tree. It iterates through every
+/// path on each line of the file tree. Every path is constructred from the root
+/// path segment to the leaf segment.
 pub const Iterator = struct {
     allocator: std.mem.Allocator,
     lines: std.mem.SplitIterator(u8, .scalar),
@@ -40,6 +54,8 @@ pub const Iterator = struct {
     path_buf: std.ArrayList([]const u8),
     indentation_list: IndentationList,
 
+    /// Creates the `TextFileTree.Iterator` struct. You must call `deinit` when
+    /// you are done using it.
     pub fn init(
         allocator: std.mem.Allocator,
         indentation_list: IndentationList,
@@ -54,11 +70,14 @@ pub const Iterator = struct {
         };
     }
 
+    /// Frees the memory used by `TextFileTree.Iterator`.
     pub fn deinit(self: *Iterator) void {
         self.stack.deinit();
         self.path_buf.deinit();
     }
 
+    /// Gets the next path in the iterator. You must free the path from memory
+    /// when you are done using it.
     pub fn next(self: *Iterator) !?[]const u8 {
         while (self.lines.next()) |line_raw| {
             const line = std.mem.trimRight(u8, line_raw, "\r"); // In case of \n\r
@@ -83,6 +102,7 @@ pub const Iterator = struct {
         return null;
     }
 
+    /// Computes the depth and indentation length of a line in the tree.
     fn computeIndentationDimensions(self: Iterator, line: []const u8) ![]usize {
         var depth: usize = 0;
         var length: usize = 0;
@@ -107,10 +127,12 @@ pub const Iterator = struct {
         return try self.allocator.dupe(usize, &[_]usize{ depth, length });
     }
 
+    /// Gets the path segment of a line in the tree.
     fn extractName(line: []const u8, indentation_length: usize) []const u8 {
         return line[indentation_length..];
     }
 
+    /// Constructs a full path from the root to the leaf of the current line.
     fn buildPath(self: *Iterator, depth: usize) ![]const u8 {
         self.path_buf.clearRetainingCapacity();
 
@@ -155,6 +177,7 @@ test "TextFileTree" {
     try testTree(allocator, UNICODE_INDENTATION_LIST, unicode_tree);
 }
 
+/// Tests if a given tree will have the expected paths returned by the iterator.
 fn testTree(
     allocator: std.mem.Allocator,
     indentation_list: IndentationList,
