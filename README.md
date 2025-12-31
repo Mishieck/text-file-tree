@@ -29,7 +29,7 @@ Notice how a file can be shortened if there is only one nested path as in
 ```
 home
 |-- username  
-``` 
+```
 
 ### Unicode
 
@@ -44,7 +44,7 @@ home/username
 └── bin
     ├── vim
     └── nano
-``` 
+```
 
 The file paths are shortened as in the ASCII version.
 
@@ -86,21 +86,29 @@ home\username\bin\nano
 
 ### Installation
 
-```
-  
+```sh
+zig feath --save git+https://github.com/mishieck/text-file-tree.git  
 ```
 
 ### Build File Update
 
+Add the following code snippet to your `build.zig` file.
+
 ```zig
-  
-```
+const tft = b.dependency("tft", .{
+    .target = target,
+    .optimize = optimize,
+});
+
+exe.root_module.addImport("tft", tft.module("tft"));```
 
 ### Code
 
+The following code snippet shows how to use the library.
+
 ```zig
 const std = @import("std");
-const TextFileTree = @import("text-file-tree").TextFileTree;
+const TextFileTree = @import("tft").TextFileTree;
 
 var gpa = std.heap.GeneralPurposeAllocator(.{}){};
 defer std.debug.assert(gpa.deinit() == .ok); // Detects memory leaks
