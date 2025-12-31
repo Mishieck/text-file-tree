@@ -137,3 +137,7 @@ operating system.
 
 For Unicode file trees use `TextFileTree.UNICODE_INDENTATION_LIST` in place of
 `TextFileTree.ASCII_INDENTATION_LIST`,
+
+## Contributing
+
+Any improvement to the library is welcome.
