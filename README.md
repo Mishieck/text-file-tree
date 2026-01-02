@@ -86,7 +86,10 @@ home\username\bin\nano
 
 ### Requirements
 
-- Minimum Zig version: `0.14.0`
+- Minimum Zig version: `0.15.1`
+
+> [!NOTE]
+> For Zig version 0.14.0 use the `zv0.14.0` branch.
 
 ### Installation
 
