@@ -106,15 +106,15 @@ home\username\bin\nano
 
 ### Requirements
 
-- Minimum Zig version: `0.15.1`
+- Minimum Zig version: `0.14.0`
 
 > [!NOTE]
-> For Zig version 0.14.0 use the `zv0.14.0` branch.
+> For latest Zig version supported use the `main` branch.
 
 ### Installation
 
 ```sh
-zig fetch --save git+https://github.com/mishieck/text-file-tree.git  
+zig fetch --save git+https://github.com/mishieck/text-file-tree.git#zv0.14.0  
 ```
 
 ### Build File Update

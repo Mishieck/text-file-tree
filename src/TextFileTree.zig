@@ -73,16 +73,16 @@ pub const Iterator = struct {
         return .{
             .allocator = allocator,
             .lines = std.mem.splitScalar(u8, input, '\n'),
-            .stack = std.ArrayList([]const u8){},
-            .path_buf = std.ArrayList([]const u8){},
+            .stack = std.ArrayList([]const u8).init(allocator),
+            .path_buf = std.ArrayList([]const u8).init(allocator),
             .indentation_list = indentation_list,
         };
     }
 
     /// Frees the memory used by `TextFileTree.Iterator`.
     pub fn deinit(self: *Iterator) void {
-        self.stack.deinit(self.allocator);
-        self.path_buf.deinit(self.allocator);
+        self.stack.deinit();
+        self.path_buf.deinit();
     }
 
     /// Gets the next path in the iterator. You must free the path from memory
@@ -100,7 +100,7 @@ pub const Iterator = struct {
             const name = extractName(line, length);
 
             if (depth >= self.stack.items.len) {
-                try self.stack.append(self.allocator, name);
+                try self.stack.append(name);
             } else {
                 self.stack.items[depth] = name;
             }
@@ -149,7 +149,7 @@ pub const Iterator = struct {
             var sub_segments = std.mem.splitScalar(u8, segment, SEPARATOR);
 
             while (sub_segments.next()) |sub_segment| {
-                try self.path_buf.append(self.allocator, sub_segment);
+                try self.path_buf.append(sub_segment);
             }
         }
 
