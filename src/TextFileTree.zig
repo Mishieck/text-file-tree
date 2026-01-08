@@ -22,6 +22,15 @@ pub const UNICODE_INDENTATION_LIST = &[_][]const u8{
     "└── ",
 };
 
+/// A list of strings used for indenting using spaces.
+pub const SPACE_INDENTATION_LIST = &[_][]const u8{"    "};
+
+/// A list of strings used for indenting using tabs.
+pub const TAB_INDENTATION_LIST = &[_][]const u8{"\t"};
+
+/// A list of strings used for indenting using spaces or tabs.
+pub const WHITESPACE_INDENTATION_LIST = &[_][]const u8{ "    ", "\t" };
+
 allocator: std.mem.Allocator,
 
 /// The text file tree.
@@ -173,8 +182,33 @@ test "TextFileTree" {
         \\    └── nano
     ;
 
+    const space_tree =
+        \\home/username
+        \\    .config/nvim
+        \\    .local/bin
+        \\        helix
+        \\        nvim
+        \\    bin
+        \\        vim
+        \\        nano
+    ;
+
+    const tab_tree =
+        "home/username\n" ++
+        "\t.config/nvim\n" ++
+        "\t.local/bin\n" ++
+        "\t\thelix\n" ++
+        "\t\tnvim\n" ++
+        "\tbin\n" ++
+        "\t\tvim\n" ++
+        "\t\tnano\n";
+
     try testTree(allocator, ASCII_INDENTATION_LIST, ascii_tree);
     try testTree(allocator, UNICODE_INDENTATION_LIST, unicode_tree);
+    try testTree(allocator, SPACE_INDENTATION_LIST, space_tree);
+    try testTree(allocator, TAB_INDENTATION_LIST, tab_tree);
+    try testTree(allocator, WHITESPACE_INDENTATION_LIST, space_tree);
+    try testTree(allocator, WHITESPACE_INDENTATION_LIST, tab_tree);
 }
 
 /// Tests if a given tree will have the expected paths returned by the iterator.

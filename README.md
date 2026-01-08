@@ -1,8 +1,7 @@
 # text-file-tree
 
-A Zig library that converts ASCII and Unicode file trees to iterators of file paths.
-The file paths returned by the iterators are native file paths.
-
+A Zig library that converts ASCII and Unicode file trees to iterators of native
+file paths.
 
 ## Trees
 
@@ -48,13 +47,34 @@ home/username
 
 The file paths are shortened as in the ASCII version.
 
+### Whitespace
+
+You can also use spaces or tabs for indenting. The text may be ASCII or Unicode.
+
+```
+home/username
+    .config/nvim
+    .local/bin
+        helix
+        nvim
+    bin
+        vim
+        nano
+```
+
+> [!NOTE]
+> The Unicode format supported is UTF-8, which is the same as that supported by
+> Zig source files.
+
 ## Paths
 
-The iterator returns native file paths. Both trees would produce the same output.
+The iterator returns native file paths. All trees shown in the [Trees](#trees)
+section would produce the same output.
 
 ### Unix
 
-On Unix and Unix-like systems (e.g. Linux and MacOS), the following would be the output:
+On Unix and Unix-like systems (e.g. Linux and MacOS), the following would be the
+output:
 
 ```
 home/username
@@ -150,11 +170,57 @@ pub fn main() !void {
 }
 ```
 
-The output of the code would be one of the outputs given before depending on your
-operating system. 
+The output of the code would be one of the outputs shown in the [Paths](#paths)
+section depending on your operating system.
 
 For Unicode file trees use `TextFileTree.UNICODE_INDENTATION_LIST` in place of
-`TextFileTree.ASCII_INDENTATION_LIST`,
+`TextFileTree.ASCII_INDENTATION_LIST`. You can find other kinds of indentation
+lists under the namespace `TextFileTree`.
+
+### Custom Indentation
+
+You can use custom indentation by creating a slice containing the indentations.
+You can use the following builtin definitions as reference for custom
+definitions.
+
+```zig
+/// A list of strings used for indenting ASCII file trees.
+pub const ASCII_INDENTATION_LIST = &[_][]const u8{ "    ", "|   ", "|-- " };
+
+/// A list of strings used for indenting Unicode file trees.
+pub const UNICODE_INDENTATION_LIST = &[_][]const u8{
+    "    ",
+    "│   ",
+    "├── ",
+    "└── ",
+};
+
+/// A list of strings used for indenting using spaces.
+pub const SPACE_INDENTATION_LIST = &[_][]const u8{"    "};
+
+/// A list of strings used for indenting using tabs.
+pub const TAB_INDENTATION_LIST = &[_][]const u8{"\t"};
+```
+
+You can use the definitions as follows:
+
+```zig
+const CUSTOM_INDENTATION_LIST = &[_][]const u8{
+    // Values
+};
+
+// Use your indentations in the tree.
+const custom_tree = 
+    \\ 
+    \\ 
+;
+
+const paths = TextFileTree.init(
+    allocator,
+    CUSTOM_INDENTATION_LIST,
+    custom_tree,
+);
+```
 
 ## Contributing
 
