@@ -89,7 +89,7 @@ pub const Iterator = struct {
     /// when you are done using it.
     pub fn next(self: *Iterator) !?[]const u8 {
         while (self.lines.next()) |line_raw| {
-            const line = std.mem.trimRight(u8, line_raw, "\r"); // In case of \n\r
+            const line = std.mem.trimRight(u8, line_raw, "\r"); // In case of \r\n
             if (line.len == 0) continue;
 
             const dimensions = try self.computeIndentationDimensions(line);
